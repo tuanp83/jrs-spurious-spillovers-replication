@@ -27,7 +27,9 @@ Random seeds are fixed in the scripts. Each script runs in one process, with one
 
 | File | Content |
 |---|---|
-| `data/vn_communes.csv` | One row per commune (11,163 rows). `GID_3`, `GID_2`, `GID_1`: GADM 4.1 identifiers of the commune, district and province. `rad2014`, `rad2024`: mean annual radiance of the VNP46A4 all-angle snow-free composite, averaged over the commune area. `area_km2`: commune area. `industrial_km2`: area of OpenStreetMap `landuse=industrial` in the commune. `motorway_km`: length of OpenStreetMap `highway=motorway` in the commune. |
+| `data/vn_communes.csv` | One row per commune (11,163 rows). `GID_3`, `GID_2`, `GID_1`: GADM 4.1 identifiers of the commune, district and province. `rad2014`, `rad2024`: mean annual radiance of the VNP46A4 all-angle snow-free composite, averaged over the commune area. `area_km2`: commune area. `industrial_km2`: area of OpenStreetMap `landuse=industrial` in the commune. `motorway_km`: length of OpenStreetMap `highway=motorway` in the commune (both from the extract of 13 December 2026). Columns ending in `_240101` are from the extract of 1 January 2024 and are those used in the main specification: `industrial_km2_240101`, `industrial_large_km2_240101` (polygons of at least 50 ha), `motorway_km_240101`, `road_km_all_240101` (all mapped roads, assigned by segment midpoint). `motorway_open_km_2024`, `motorway_open_km_2014`: length of expressway sections opened for operation before 2024 and before 2014 according to official dates; `motorway_undated_km`: length without a matched date. `rad2014_int500`, `rad2024_int500`: radiance averaged over the part of the commune more than 500 m inside its boundary (missing if that part is empty), with its area `area_int500_km2`. `edge500`: 1 if the commune lies within 500 m of the national border or the coast. |
+| `data/expressway_sections.csv` | 131 expressway sections: route, section, dates of technical opening and of opening for operation, type, and two source URLs (official or mainstream press, read on 13 December 2026). |
+| `data/expressway_segments_dated.gpkg` | OpenStreetMap `highway=motorway` segments (extract of 13 December 2026, ODbL) with the opening date matched from `expressway_sections.csv`. |
 | `data/vn_communes_coords_km.csv` | `x_km`, `y_km`: a point on the surface of each commune in UTM zone 48N, in km. `component`: connected component of the contiguity graph. The analysis uses the largest component, which has 11,115 communes. |
 | `data/vn_queen_pairs.csv` | Queen contiguity pairs `(i, j)`. The indices are row numbers of `vn_communes.csv`, counted from 1. |
 
@@ -35,9 +37,9 @@ Sources:
 
 - Commune boundaries: GADM version 4.1, level 3, with boundaries before July 2025 (https://gadm.org). The GADM license allows academic and other non-commercial use and does not allow redistribution without prior permission. For this reason the package contains no boundaries; it contains only values computed from them, keyed by GADM identifiers. To rebuild these values, download `gadm41_VNM.gpkg` from https://gadm.org/download_country.html.
 - Night lights: NASA Black Marble VNP46A4, collection 2, tiles h28v06, h28v07 and h28v08 for 2014 and 2024. Citation: NASA VIIRS Land Science Investigator-led Processing System (2025), *VIIRS/NPP Lunar BRDF-Adjusted Nighttime Lights Yearly L3 Global 15 arc second Linear Lat Lon Grid*, NASA LAADS DAAC, https://doi.org/10.5067/VIIRS/VNP46A4.002. Download from https://ladsweb.modaps.eosdis.nasa.gov.
-- Industrial land and expressways: OpenStreetMap, from the Geofabrik extract for Vietnam (https://download.geofabrik.de/asia/vietnam.html), file `vietnam-latest-free.gpkg.zip` downloaded on 13 December 2026 (Geofabrik also lists dated extracts, such as `vietnam-261213-free.gpkg.zip`). Data © OpenStreetMap contributors, available under the Open Database License (ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/). OpenStreetMap is edited continuously, so a later extract can give slightly different values. The deposited `industrial_km2` and `motorway_km` are the values used in the paper.
+- Industrial land and expressways: OpenStreetMap, from the Geofabrik extract for Vietnam (https://download.geofabrik.de/asia/vietnam.html), files `vietnam-latest-free.gpkg.zip` downloaded on 13 December 2026 and the dated extract `vietnam-240101-free.shp.zip` (1 January 2024). Data © OpenStreetMap contributors, available under the Open Database License (ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/). OpenStreetMap is edited continuously, so a later extract can give slightly different values. The deposited values are those used in the paper.
 
-### 3.2 Countries (Section 7.5)
+### 3.2 Countries (Section 7.6)
 
 `data/ertur_koch_data91.txt` gives income, saving and population growth in 91 countries. It is the file `data91.txt` of the Journal of Applied Econometrics Data Archive, https://doi.org/10.15456/jae.2022319.0717374828 (license CC BY 4.0), for Ertur, C., and Koch, W. (2007), Growth, technological interdependence and spatial externalities: Theory and evidence, *Journal of Applied Econometrics* 22(6), 1033–1062. `data/ertur_koch_readme.txt` is the readme file of the archive.
 
@@ -50,12 +52,13 @@ Put the downloaded files in `build_vn_data/raw/` (`gadm41_VNM.gpkg`, `vietnam-la
     python3 0_osm_layers.py
     Rscript 1_commune_data.R
     Rscript 2_coordinates.R
+    Rscript 3_revision_variables.R   # needs raw/vietnam-240101-free.shp.zip
 
 The scripts write the three `vn_*.csv` files to `build_vn_data/data/`, with the same columns as in `data/`.
 
 ## 4. Tables and figures of the paper
 
-Run the scripts in `code/` from that folder and those in `vn/` from that folder. Files named `results/vn/...` are written by the `vn/` scripts themselves or should receive their redirected output. The numbers in Tables 5 and 6 are taken from the printed output of the `vn/` scripts.
+Run the scripts in `code/` from that folder and those in `vn/` from that folder. Files named `results/vn/...` are written by the `vn/` scripts themselves or should receive their redirected output. The numbers in Tables 5 to 7 are taken from the printed output of the `vn/` scripts.
 
 | Table or figure | Commands |
 |---|---|
@@ -64,9 +67,10 @@ Run the scripts in `code/` from that folder and those in `vn/` from that folder.
 | Table 3 | `mc17_glsqml.py known > ../results/mc17_known.txt`; `mc20_fqml.py 16 1000 > ../results/mc20_16.txt`; `mc20_fqml.py 32 1000 > ../results/mc20_32.txt`; `mc20_fqml.py 48 500 > ../results/mc20_48.txt` |
 | Table 4 | `mc21_methods.py 32 1000` (writes `results/mc21_32_*.npz`); tests of ρ: `mc11_feasible.py rook 32 2000 > ../results/mc11_rook_32.txt` |
 | Table 5, panels A and B | In `vn/`: `vn_a_thong_thuong.py > ../results/vn/a.txt` (OLS, SLX, 2SLS, QML, GLS (LBM), AR sets); `vn_b_reml_diem.py`; `vn_c_luoi.py`; `vn_c2_bien.py`; `vn_e_bao_cao.py > ../results/vn/e.txt` (FGLS, FAR, FQML); `vn_d_scpc.py > ../results/vn/d.txt` (SCPC row) |
-| Table 5, panel C | Computed from `a.txt` and `e.txt` as described in the note to the table |
-| Table 6 | `vn_e_bao_cao.py` (placebo part of `e.txt`) and `vn_d_scpc.py` (FGLS–SCPC row), after `vn_b_reml_diem.py`, `vn_c_luoi.py` and `vn_c2_bien.py` |
-| Table 7 | No computation |
+| Table 5, panel C | Computed from `a.txt` and `e.txt` as described in the note to the table; the diagnostics with `code/spillcheck.py` (`kappa_diag`) |
+| Table 6 | In `vn/`: `vn_r_robustness.py > ../results/vn/r.txt`, after `vn_c_luoi.py` (uses the selected variogram) |
+| Table 7 | `vn_e_bao_cao.py` (placebo part of `e.txt`) and `vn_d_scpc.py` (FGLS–SCPC row), after `vn_b_reml_diem.py`, `vn_c_luoi.py` and `vn_c2_bien.py` |
+| Table 8 | No computation |
 
 After the simulations have run, `python3 make_tables.py` (in `code/`) writes the LaTeX bodies of Tables 2–4 and of the simulation tables of Appendix S to `tables/`.
 
@@ -103,7 +107,7 @@ After the simulations have run, `python3 make_tables.py` (in `code/`) writes the
 | Table S.25 | `mc31_crosslaws.py 32 1000 > ../results/mc31_32.txt` (also writes `results/mc31_32_*.npz`) |
 | Table S.26 | `mc30_grid.py 32 2000 coarse`, the same with `paper` and with `fine`, then `mc30_grid.py report 32 > ../results/mc30_32.txt` |
 | Table S.27 | `mc26_measurement.py > ../results/mc26_measurement.txt` |
-| Table S.28 | In `vn/`: `VN_TEST=1 python3 vn_f_ngoai_ho.py > ../results/vn/f.txt` (862 communes around Hanoi) |
+| Table S.28 | In `vn/`: `VN_TEST=1 python3 vn_b_reml_diem.py`, then `VN_TEST=1 python3 vn_f_ngoai_ho.py > ../results/vn/f.txt` (862 communes around Hanoi) |
 | Table S.29 | `app3_ek.py > ../results/app3_ek.txt` |
 
 `khat_replay.py` recomputes the finite-sample ratio κ̂ on the draws of mc1, mc5, mc8, mc10 and mc12 and rewrites those cells in `results/`; run it after these scripts.
@@ -114,7 +118,7 @@ After the simulations have run, `python3 make_tables.py` (in `code/`) writes the
 |---|---|
 | Spatial I(1) tests (LFUR), Section 7.2 | `vn/vn_a_thong_thuong.py` |
 | Weak dependence tests (LFST), Section 7.2 | `vn/vn_a2_lfst.py > ../results/vn/a2.txt` |
-| Likelihood of an autoregressive error, Section 7.4 and Appendix S | `vn/vn_h_sar_loi.py > ../results/vn/h.txt` (after `vn_c_luoi.py`) |
+| Likelihood of an autoregressive error, Section 7.5 and Appendix S | `vn/vn_h_sar_loi.py > ../results/vn/h.txt` (after `vn_c_luoi.py`) |
 | Balance condition on the commune map, Appendix S | `vn/vn_g_can_bang.py > ../results/vn/g.txt` |
 | Balance condition on lattices, Appendix S | `mc10_balance.py > ../results/mc10_balance.txt` |
 | Constant φ_W, Section 4 | `constants_phi_tau.py > ../results/constants_phi_tau.txt` |
@@ -123,7 +127,7 @@ After the simulations have run, `python3 make_tables.py` (in `code/`) writes the
 
 ## 7. Libraries
 
-`lib.py`: fields, weights and OLS. `fgls.py`: feasible GLS. `fqml.py`: feasible QML. `methods.py`: competing procedures. `cscpc.py`: the C-SCPC test of Müller and Watson (2022, 2023), a Python port of their Matlab code (https://doi.org/10.5281/zenodo.11199509). `mc9_size_fn.py`: GLS statistics. `vn/vn_common.py`: data, weight matrix and distances for the commune application.
+`lib.py`: fields, weights and OLS. `fgls.py`: feasible GLS. `fqml.py`: feasible QML. `methods.py`: competing procedures. `cscpc.py`: the C-SCPC test of Müller and Watson (2022, 2023), a Python port of their Matlab code (https://doi.org/10.5281/zenodo.11199509). `mc9_size_fn.py`: GLS statistics. `spillcheck.py`: `kappa_diag(x, W)` returns kappa-hat, S_xd/S_xx, S_dd/S_xx and the own weight for a regressor and a weight matrix (Box 1, step 2). `vn/vn_common.py`: data, weight matrix and distances for the commune application.
 
 ## 8. Running time
 

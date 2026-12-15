@@ -5,7 +5,7 @@ import pickle, time
 from lib import dist
 from cscpc import CSCPC, cbar, findcv
 from scipy.special import gammaln
-RS = 100; F = os.path.join(OUT, "scpc.pkl")
+RS = 500; F = os.path.join(OUT, "scpc.pkl")
 class CSCPC32(CSCPC):
     def __init__(s, D, rho=.03, al=.05, qmax=20):
         n_ = len(D); cb = cbar(rho, D); cm = cbar(1e-5, D); nc = max(2, int(np.ceil(np.log(cm / cb) / np.log(1.2)))); s.al = al; s.n = n_

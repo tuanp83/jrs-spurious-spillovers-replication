@@ -6,7 +6,7 @@ from scipy.linalg import cholesky
 from fgls import Job, HG, TG, NG
 from fqml import GR, NF, ix
 from lib import lbm_cov
-R = 200; STATE = os.path.join(OUT, "luoi_state.pkl"); lam = lam_W(); LD = np.log(1 - GR[:, None] * np.sort(lam)).sum(1)
+R = 500; STATE = os.path.join(OUT, "luoi_state.pkl"); lam = lam_W(); LD = np.log(1 - GR[:, None] * np.sort(lam)).sum(1)
 gA = np.round(np.arange(-.95, 1.2, .05), 2)
 D2m = D2()
 def make_jobs():

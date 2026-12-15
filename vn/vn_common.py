@@ -24,7 +24,8 @@ def nn_median(S):
 H_KM = nn_median(S_km); S = S_km / H_KM      # distances in units of h
 z = lambda a: ((a - a.mean()) / a.std())[:, None]
 Y = {"y1": z(np.log(d.rad2024.values + .5)), "y2": z(np.log(d.rad2024.values + .5) - np.log(d.rad2014.values + .5))}
-X = {"x1": z(d.cn_km2.values / d.dt_km2.values), "x2": z((d.ct_km.values > 0) * 1.)}
+# regressors from the OpenStreetMap extract of 1 January 2024 (start of the outcome year)
+X = {"x1": z(d.industrial_km2_240101.values / d.dt_km2.values), "x2": z((d.motorway_km_240101.values > 0) * 1.)}
 def lam_W():
     f = os.path.join(OUT, "lam.npy")
     if os.path.exists(f): return np.load(f)
