@@ -68,7 +68,7 @@ Run the scripts in `code/` from that folder and those in `vn/` from that folder.
 | Table 4 | `mc21_methods.py 32 1000` (writes `results/mc21_32_*.npz`); tests of ρ: `mc11_feasible.py rook 32 2000 > ../results/mc11_rook_32.txt` |
 | Table 5, panels A and B | In `vn/`: `vn_a_thong_thuong.py > ../results/vn/a.txt` (OLS, SLX, 2SLS, QML, GLS (LBM), AR sets); `vn_b_reml_diem.py`; `vn_c_luoi.py`; `vn_c2_bien.py`; `vn_e_bao_cao.py > ../results/vn/e.txt` (FGLS, FAR, FQML); `vn_d_scpc.py > ../results/vn/d.txt` (SCPC row) |
 | Table 5, panel C | Computed from `a.txt` and `e.txt` as described in the note to the table; the diagnostics with `code/spillcheck.py` (`kappa_diag`) |
-| Table 6 | In `vn/`: `vn_r_robustness.py > ../results/vn/r.txt`, after `vn_c_luoi.py` (uses the selected variogram) |
+| Table 6 | In `vn/`: `vn_r_robustness.py > ../results/vn/r.txt` and `vn_r2_bands.py > ../results/vn/r2.txt` (bands of 15, 25 and 30 km; Lévy–Brownian GLS at 20 km, quoted in Appendix S), after `vn_c_luoi.py` (uses the selected variogram) |
 | Table 7 | `vn_e_bao_cao.py` (placebo part of `e.txt`) and `vn_d_scpc.py` (FGLS–SCPC row), after `vn_b_reml_diem.py`, `vn_c_luoi.py` and `vn_c2_bien.py` |
 | Table 8 | No computation |
 
