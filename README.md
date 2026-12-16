@@ -111,7 +111,7 @@ After the simulations have run, `python3 make_tables.py` (in `code/`) writes the
 | Table S.28 | `mc26_measurement.py > ../results/mc26_measurement.txt` |
 | Table S.29 | In `vn/`: `vn_j_fixed_law_checks.py > ../results/vn/j.txt` (after `vn_c_grid.py`) |
 | Table S.30 | `mc34_smooth_confounder.py 32 500 > ../results/mc34_32.txt` |
-| Table S.31 | In `vn/`: `vn_k_error_law.py` (writes `results/vn/error_law_profile.jsonl`) |
+| Table S.31 | In `vn/`: `vn_k_error_law.py` (writes `results/vn/error_law_profile.jsonl`), then `vn_k_table.py` (writes `results/vn/tab_error_law.tex`) |
 | Table S.32 | In `vn/`: `VN_TEST=1 python3 vn_b_reml_point.py`, then `VN_TEST=1 python3 vn_f_offfamily.py > ../results/vn/f.txt` (862 communes around Hanoi) |
 | Table S.33 | `app3_ek.py > ../results/app3_ek.txt` |
 
