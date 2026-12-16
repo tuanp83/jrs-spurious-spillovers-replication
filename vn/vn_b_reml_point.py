@@ -1,4 +1,4 @@
-"""Estimated error law for the placebo study: REML of log light on (1,x,Wx) over the isotropic variogram grid of code/fgls.py. Writes results/vn/luat_uoc_luong.json."""
+"""Estimated error law for the placebo study: REML of log light on (1,x,Wx) over the isotropic variogram grid of code/fgls.py. Writes results/vn/estimated_law.json."""
 from vn_common import *
 import json, time
 from scipy.linalg import solve_triangular
@@ -32,4 +32,4 @@ for xk, x in X.items():
     l, b, Vb, sg = fit(mk(cur), Xs, xk); se = np.sqrt(np.diag(Vb))
     print(f"{xk}: FGLS(point) own {b[1]:.3f} ({se[1]:.3f}) neighbor {b[2]:.3f} ({se[2]:.3f}) l {l:.2f} par (H,tau,noise) {mk(cur)} sigma {sg:.4f} | edge H {cur[0] in (0,len(HG)-1)} tau {cur[1] in (0,len(TG)-1)} noise {cur[2] in (0,len(NG)-1)}", flush=True)
     out[xk] = dict(par=mk(cur), sigma=float(sg), l=float(l))
-json.dump(out, open(os.path.join(OUT, "luat_uoc_luong.json"), "w"), indent=1)
+json.dump(out, open(os.path.join(OUT, "estimated_law.json"), "w"), indent=1)

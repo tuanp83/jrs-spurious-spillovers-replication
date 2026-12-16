@@ -1,4 +1,4 @@
-"""FGLS-SCPC for the data and the first 100 placebo draws at the estimated variogram of vn_c_luoi.py.
+"""FGLS-SCPC for the data and the first 100 placebo draws at the estimated variogram of vn_c_grid.py.
 SCPC matrices are stored as float32; checkpoint results/vn/scpc.pkl."""
 from vn_common import *
 import pickle, time
@@ -21,7 +21,7 @@ class CSCPC32(CSCPC):
         V = np.column_stack([x, Z]); t = x[:, None] * s.r; t = t - V @ np.linalg.lstsq(V, t, rcond=None)[0]; We = np.column_stack([np.abs(x) / np.sqrt(n_), np.where(x >= 0, 1., -1.)[:, None] * t])
         W32 = We.astype(np.float32); Om = np.array([We.T @ (A @ W32).astype(float) for A in s.Sg]); cv = max(s.cv, findcv(Om, s.al, s.q)); return b[j], se, cv
 if __name__ == "__main__":
-    st = pickle.load(open(os.path.join(OUT, "luoi_state.pkl"), "rb")); J = st["J"]; tasks = []
+    st = pickle.load(open(os.path.join(OUT, "grid_state.pkl"), "rb")); J = st["J"]; tasks = []
     for yk, y in Y.items():
         for xk, x in X.items(): j = J["fgls", yk, xk]; tasks.append((("data", yk, xk), j.par[:1], y, [x, W @ x]))
     for xk, x in X.items():

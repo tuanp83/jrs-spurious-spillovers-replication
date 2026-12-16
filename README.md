@@ -27,7 +27,7 @@ Random seeds are fixed in the scripts. Each script runs in one process, with one
 
 | File | Content |
 |---|---|
-| `data/vn_communes.csv` | One row per commune (11,163 rows). `GID_3`, `GID_2`, `GID_1`: GADM 4.1 identifiers of the commune, district and province. `rad2014`, `rad2024`: mean annual radiance of the VNP46A4 all-angle snow-free composite, averaged over the commune area. `area_km2`: commune area. `industrial_km2`: area of OpenStreetMap `landuse=industrial` in the commune. `motorway_km`: length of OpenStreetMap `highway=motorway` in the commune (both from the extract of 13 December 2026). Columns ending in `_240101` are from the extract of 1 January 2024 and are those used in the main specification: `industrial_km2_240101`, `industrial_large_km2_240101` (polygons of at least 50 ha), `motorway_km_240101`, `road_km_all_240101` (all mapped roads, assigned by segment midpoint). `motorway_open_km_2024`, `motorway_open_km_2014`: length of expressway sections opened for operation before 2024 and before 2014 according to official dates; `motorway_undated_km`: length without a matched date. `rad2014_int500`, `rad2024_int500`: radiance averaged over the part of the commune more than 500 m inside its boundary (missing if that part is empty), with its area `area_int500_km2`. `edge500`: 1 if the commune lies within 500 m of the national border or the coast. |
+| `data/vn_communes.csv` | One row per commune (11,163 rows). `GID_3`, `GID_2`, `GID_1`: GADM 4.1 identifiers of the commune, district and province. `rad2014`, `rad2024`: mean annual radiance of the VNP46A4 all-angle snow-free composite, averaged over the commune area. `area_km2`: commune area. `industrial_km2`: area of OpenStreetMap `landuse=industrial` in the commune. `motorway_km`: length of OpenStreetMap `highway=motorway` in the commune (both from the extract of 13 December 2026). Columns ending in `_240101` are from the extract of 1 January 2024 and are those used in the main specification: `industrial_km2_240101`, `industrial_large_km2_240101` (polygons of at least 50 ha), `motorway_km_240101`, `road_km_all_240101` (all mapped roads, assigned by segment midpoint). `motorway_open_km_2024`, `motorway_open_km_2014`: length of expressway sections opened for operation before 2024 and before 2014 according to official dates; `motorway_undated_km`: length without a matched date. `rad2014_int500`, `rad2024_int500`: radiance averaged over the part of the commune more than 500 m inside its boundary (missing if that part is empty), with its area `area_int500_km2`. `edge500`: 1 if the commune lies within 500 m of the national border or the coast. `junction_n_240101`: number of OpenStreetMap interchanges (`highway=motorway_junction`) in the commune; `junction_dist_km_240101`: distance in km from a point on the surface of the commune to the nearest interchange (extract of 1 January 2024). |
 | `data/expressway_sections.csv` | 131 expressway sections: route, section, dates of technical opening and of opening for operation, type, and two source URLs (official or mainstream press, read on 13 December 2026). |
 | `data/expressway_segments_dated.gpkg` | OpenStreetMap `highway=motorway` segments (extract of 13 December 2026, ODbL) with the opening date matched from `expressway_sections.csv`. |
 | `data/vn_communes_coords_km.csv` | `x_km`, `y_km`: a point on the surface of each commune in UTM zone 48N, in km. `component`: connected component of the contiguity graph. The analysis uses the largest component, which has 11,115 communes. |
@@ -52,7 +52,8 @@ Put the downloaded files in `build_vn_data/raw/` (`gadm41_VNM.gpkg`, `vietnam-la
     python3 0_osm_layers.py
     Rscript 1_commune_data.R
     Rscript 2_coordinates.R
-    Rscript 3_revision_variables.R   # needs raw/vietnam-240101-free.shp.zip
+    Rscript 3_dated_variables.R   # needs raw/vietnam-240101-free.shp.zip
+    Rscript 4_interchanges.R
 
 The scripts write the three `vn_*.csv` files to `build_vn_data/data/`, with the same columns as in `data/`.
 
@@ -64,12 +65,12 @@ Run the scripts in `code/` from that folder and those in `vn/` from that folder.
 |---|---|
 | Table 1 | No computation |
 | Table 2 | `mc23_noise.py 1000 > ../results/mc23_noise.txt` |
-| Table 3 | `mc17_glsqml.py known > ../results/mc17_known.txt`; `mc20_fqml.py 16 1000 > ../results/mc20_16.txt`; `mc20_fqml.py 32 1000 > ../results/mc20_32.txt`; `mc20_fqml.py 48 500 > ../results/mc20_48.txt` |
+| Table 3 | `mc17_glsqml.py known > ../results/mc17_known.txt`; `mc20b_fqml_ps.py 16 1000 > ../results/mc20b_16.txt`; `mc20b_fqml_ps.py 32 1000 > ../results/mc20b_32.txt`; `mc20b_fqml_ps.py 48 500 > ../results/mc20b_48.txt` (FQML with the grid refined separately in each sample; `mc20_fqml.py` is the earlier version that pools the refinement) |
 | Table 4 | `mc21_methods.py 32 1000` (writes `results/mc21_32_*.npz`); tests of ρ: `mc11_feasible.py rook 32 2000 > ../results/mc11_rook_32.txt` |
-| Table 5, panels A and B | In `vn/`: `vn_a_thong_thuong.py > ../results/vn/a.txt` (OLS, SLX, 2SLS, QML, GLS (LBM), AR sets); `vn_b_reml_diem.py`; `vn_c_luoi.py`; `vn_c2_bien.py`; `vn_e_bao_cao.py > ../results/vn/e.txt` (FGLS, FAR, FQML); `vn_d_scpc.py > ../results/vn/d.txt` (SCPC row) |
+| Table 5, panels A and B | In `vn/`: `vn_a_conventional.py > ../results/vn/a.txt` (OLS, SLX, 2SLS, QML, GLS (LBM), AR sets); `vn_b_reml_point.py`; `vn_c_grid.py`; `vn_c2_boundary.py`; `vn_e_report.py > ../results/vn/e.txt` (FGLS, FAR, FQML); `vn_d_scpc.py > ../results/vn/d.txt` (SCPC row) |
 | Table 5, panel C | Computed from `a.txt` and `e.txt` as described in the note to the table; the diagnostics with `code/spillcheck.py` (`kappa_diag`) |
-| Table 6 | In `vn/`: `vn_r_robustness.py > ../results/vn/r.txt` and `vn_r2_bands.py > ../results/vn/r2.txt` (bands of 15, 25 and 30 km; Lévy–Brownian GLS at 20 km, quoted in Appendix S), after `vn_c_luoi.py` (uses the selected variogram) |
-| Table 7 | `vn_e_bao_cao.py` (placebo part of `e.txt`) and `vn_d_scpc.py` (FGLS–SCPC row), after `vn_b_reml_diem.py`, `vn_c_luoi.py` and `vn_c2_bien.py` |
+| Table 6 | In `vn/`: `vn_r_robustness.py > ../results/vn/r.txt` and `vn_r2_bands.py > ../results/vn/r2.txt` (bands of 15, 25 and 30 km; Lévy–Brownian GLS at 20 km, quoted in Appendix S), after `vn_c_grid.py` (uses the selected variogram); panel C: `vn_j2_interchanges.py > ../results/vn/j2.txt` |
+| Table 7 | `vn_e_report.py` (placebo part of `e.txt`), `vn_d_scpc.py` (FGLS–SCPC row) and `vn_i_power.py > ../results/vn/i.txt` (power rows), after `vn_b_reml_point.py`, `vn_c_grid.py` and `vn_c2_boundary.py` |
 | Table 8 | No computation |
 
 After the simulations have run, `python3 make_tables.py` (in `code/`) writes the LaTeX bodies of Tables 2–4 and of the simulation tables of Appendix S to `tables/`.
@@ -90,25 +91,29 @@ After the simulations have run, `python3 make_tables.py` (in `code/`) writes the
 | Table S.9 | `mc18_vector_width.py width > ../results/mc18_width.txt` |
 | Table S.10 | `mc12_range.py > ../results/mc12_range.txt`; `mc12b_corr.py > ../results/mc12b_corr.txt` |
 | Table S.11 | `mc19_domain.py > ../results/mc19_domain.txt` |
-| Table S.12 | `mc7_true_effects.py > ../results/mc7_true.txt` |
-| Table S.13 | `mc13_large.py > ../results/mc13_large.txt` |
-| Table S.14 | `mc24_corr_sar.py 500 > ../results/mc24_corr.txt` |
-| Table S.15 | `mc1_slx_sar.py > ../results/mc1.txt` |
-| Table S.16 | `mc6_width.py > ../results/mc6_width.txt` |
-| Table S.17 | `mc17_glsqml.py xlaw > ../results/mc17_xlaw.txt`, with the files of Table 3 |
-| Table S.18 | `mc3_genuine.py > ../results/mc3_genuine.txt` |
-| Table S.19 | `mc32_select.py 1000 > ../results/mc32_select.txt` |
-| Table S.20 | `mc33_dispersed.py symbol 16,24,32,48,64,128,256,512,1024`; `mc33_dispersed.py exact 16,24,32,48,64`; `mc33_dispersed.py bound` (each writes its file in `results/`) |
-| Table S.21 | `mc4_valid.py > ../results/mc4_valid.txt` |
-| Table S.22 | `mc9_size.py > ../results/mc9_size.txt` |
+| Table S.12 | No computation |
+| Table S.13 | `mc7_true_effects.py > ../results/mc7_true.txt` |
+| Table S.14 | `mc13_large.py > ../results/mc13_large.txt` |
+| Table S.15 | `mc24_corr_sar.py 500 > ../results/mc24_corr.txt` |
+| Table S.16 | `mc1_slx_sar.py > ../results/mc1.txt` |
+| Table S.17 | `mc6_width.py > ../results/mc6_width.txt` |
+| Table S.18 | `mc17_glsqml.py xlaw > ../results/mc17_xlaw.txt`, with the files of Table 3 |
+| Table S.19 | `mc3_genuine.py > ../results/mc3_genuine.txt` |
+| Table S.20 | `mc32_select.py 1000 > ../results/mc32_select.txt` |
+| Table S.21 | `mc33_dispersed.py symbol 16,24,32,48,64,128,256,512,1024`; `mc33_dispersed.py exact 16,24,32,48,64`; `mc33_dispersed.py bound` (each writes its file in `results/`) |
+| Table S.22 | `mc4_valid.py > ../results/mc4_valid.txt` |
+| Table S.23 | `mc9_size.py > ../results/mc9_size.txt` |
 | Figure S.2 | `fig2.py`, after `mc21_methods.py 32 1000` |
-| Table S.23 | `mc11_feasible.py rook m R` and `mc11_feasible.py 6nn m R` for (m, R) = (16, 2000), (32, 2000), (48, 1000), each `> ../results/mc11_<site>_<m>.txt` |
-| Table S.24 | `mc25_noise_power.py 16 1000 1000 > ../results/mc25_16.txt`; `mc25_noise_power.py 32 1000 500 > ../results/mc25_32.txt` |
-| Table S.25 | `mc31_crosslaws.py 32 1000 > ../results/mc31_32.txt` (also writes `results/mc31_32_*.npz`) |
-| Table S.26 | `mc30_grid.py 32 2000 coarse`, the same with `paper` and with `fine`, then `mc30_grid.py report 32 > ../results/mc30_32.txt` |
-| Table S.27 | `mc26_measurement.py > ../results/mc26_measurement.txt` |
-| Table S.28 | In `vn/`: `VN_TEST=1 python3 vn_b_reml_diem.py`, then `VN_TEST=1 python3 vn_f_ngoai_ho.py > ../results/vn/f.txt` (862 communes around Hanoi) |
-| Table S.29 | `app3_ek.py > ../results/app3_ek.txt` |
+| Table S.24 | `mc11_feasible.py rook m R` and `mc11_feasible.py 6nn m R` for (m, R) = (16, 2000), (32, 2000), (48, 1000), each `> ../results/mc11_<site>_<m>.txt` |
+| Table S.25 | `mc25_noise_power.py 16 1000 1000 > ../results/mc25_16.txt`; `mc25_noise_power.py 32 1000 500 > ../results/mc25_32.txt` |
+| Table S.26 | `mc31_crosslaws.py 32 1000 > ../results/mc31_32.txt` (also writes `results/mc31_32_*.npz`) |
+| Table S.27 | `mc30_grid.py 32 2000 coarse`, the same with `paper` and with `fine`, then `mc30_grid.py report 32 > ../results/mc30_32.txt` |
+| Table S.28 | `mc26_measurement.py > ../results/mc26_measurement.txt` |
+| Table S.29 | In `vn/`: `vn_j_fixed_law_checks.py > ../results/vn/j.txt` (after `vn_c_grid.py`) |
+| Table S.30 | `mc34_smooth_confounder.py 32 500 > ../results/mc34_32.txt` |
+| Table S.31 | In `vn/`: `vn_k_error_law.py` (writes `results/vn/error_law_profile.jsonl`) |
+| Table S.32 | In `vn/`: `VN_TEST=1 python3 vn_b_reml_point.py`, then `VN_TEST=1 python3 vn_f_offfamily.py > ../results/vn/f.txt` (862 communes around Hanoi) |
+| Table S.33 | `app3_ek.py > ../results/app3_ek.txt` |
 
 `khat_replay.py` recomputes the finite-sample ratio κ̂ on the draws of mc1, mc5, mc8, mc10 and mc12 and rewrites those cells in `results/`; run it after these scripts.
 
@@ -116,10 +121,10 @@ After the simulations have run, `python3 make_tables.py` (in `code/`) writes the
 
 | Number | Command |
 |---|---|
-| Spatial I(1) tests (LFUR), Section 7.2 | `vn/vn_a_thong_thuong.py` |
+| Spatial I(1) tests (LFUR), Section 7.2 | `vn/vn_a_conventional.py` |
 | Weak dependence tests (LFST), Section 7.2 | `vn/vn_a2_lfst.py > ../results/vn/a2.txt` |
-| Likelihood of an autoregressive error, Section 7.5 and Appendix S | `vn/vn_h_sar_loi.py > ../results/vn/h.txt` (after `vn_c_luoi.py`) |
-| Balance condition on the commune map, Appendix S | `vn/vn_g_can_bang.py > ../results/vn/g.txt` |
+| Likelihood of an autoregressive error, Section 7.5 and Appendix S | `vn/vn_h_sar_error.py > ../results/vn/h.txt` (after `vn_c_grid.py`) |
+| Balance condition on the commune map, Appendix S | `vn/vn_g_balance.py > ../results/vn/g.txt` |
 | Balance condition on lattices, Appendix S | `mc10_balance.py > ../results/mc10_balance.txt` |
 | Constant φ_W, Section 4 | `constants_phi_tau.py > ../results/constants_phi_tau.txt` |
 | Limit law of 2SLS without effects (check) | `mc2_limit_rho.py > ../results/mc2_limit_rho.txt` |
@@ -131,7 +136,7 @@ After the simulations have run, `python3 make_tables.py` (in `code/`) writes the
 
 ## 8. Running time
 
-Most simulations run in minutes. The slow parts are the simulations with an estimated variogram (mc11, mc20, mc21, mc25, mc30, mc31) and the passes over the variogram grid on the commune map (`vn_c_luoi.py`, `vn_c2_bien.py`, `vn_d_scpc.py`). These take several hours each on one core. `vn_c_luoi.py` and `vn_d_scpc.py` write checkpoints to `results/vn/` and resume when rerun.
+Most simulations run in minutes. The slow parts are the simulations with an estimated variogram (mc11, mc20, mc21, mc25, mc30, mc31) and the passes over the variogram grid on the commune map (`vn_c_grid.py`, `vn_c2_boundary.py`, `vn_d_scpc.py`). These take several hours each on one core. `vn_c_grid.py` and `vn_d_scpc.py` write checkpoints to `results/vn/` and resume when rerun.
 
 ## 9. Licenses
 

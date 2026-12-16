@@ -1,12 +1,12 @@
 """One pass over the isotropic variogram grid: FGLS, FAR and FQML for the data and the placebo draws (R=200).
-Checkpoint after each cell: results/vn/luoi_state.pkl; a rerun resumes."""
+Checkpoint after each cell: results/vn/grid_state.pkl; a rerun resumes."""
 from vn_common import *
 import pickle, json, time
 from scipy.linalg import cholesky
 from fgls import Job, HG, TG, NG
 from fqml import GR, NF, ix
 from lib import lbm_cov
-R = 500; STATE = os.path.join(OUT, "luoi_state.pkl"); lam = lam_W(); LD = np.log(1 - GR[:, None] * np.sort(lam)).sum(1)
+R = 500; STATE = os.path.join(OUT, "grid_state.pkl"); lam = lam_W(); LD = np.log(1 - GR[:, None] * np.sort(lam)).sum(1)
 gA = np.round(np.arange(-.95, 1.2, .05), 2)
 D2m = D2()
 def make_jobs():
@@ -17,7 +17,7 @@ def make_jobs():
             Wx = W @ x; W2 = W @ Wx
             J["fgls", yk, xk] = Job(y, [x, Wx]); J["far", yk, xk] = Job(y - Wy * gA, [np.repeat(a, len(gA), 1) for a in (x, Wx, W2)], drop=2)
             for m in ("SAR", "SDM"): J["fqml", yk, xk, m] = dict(Z=[y, Wy, x] + ([Wx] if m == "SDM" else []))
-    law = json.load(open(os.path.join(OUT, "luat_uoc_luong.json"))); rng = np.random.default_rng(2024)
+    law = json.load(open(os.path.join(OUT, "estimated_law.json"))); rng = np.random.default_rng(2024)
     S01 = (S_km - S_km.min(0)) / (S_km - S_km.min(0)).max(); Ll = cholesky(lbm_cov(S01 + .5) + 1e-12 * np.eye(n), lower=True)
     for xk, x in X.items():
         H, tau, nz = law[xk]["par"]; K = kern(D2m, H, tau); K[np.diag_indices(n)] += nz; Le = np.linalg.cholesky(K); del K

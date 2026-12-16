@@ -1,13 +1,13 @@
 """Robustness checks (Appendix S): FGLS and FGLS-SCPC at the variogram selected by REML for the main specification (held fixed),
 for alternative regressors (OSM extract of 13 December 2026, official opening dates, industrial polygons of at least 50 ha,
 controls for OSM road density), light in the commune interior (500 m inward buffer), distance-band weights of 5, 10 and 20 km,
-and the sample without communes at the national border or coast. One process, one thread. Run after vn_c_luoi.py."""
+and the sample without communes at the national border or coast. One process, one thread. Run after vn_c_grid.py."""
 from vn_common import *
 import json, time
 from lib import dist
 from vn_d_scpc import CSCPC32
 import pickle
-_st = pickle.load(open(os.path.join(OUT, "luoi_state.pkl"), "rb")); _p = _st["J"]["fgls", "y1", "x1"].par[0]; del _st
+_st = pickle.load(open(os.path.join(OUT, "grid_state.pkl"), "rb")); _p = _st["J"]["fgls", "y1", "x1"].par[0]; del _st
 law = {"x1": {"par": (float(_p[2]), float(_p[3]), float(_p[4]))}}   # variogram selected by REML on the grid (log light, industrial land)
 D2m = D2()
 def eig(keep):
@@ -27,8 +27,8 @@ def run(lab, y, x, Wm, f, sc, ctrl=()):
     print(f"{lab}| kappa {kh:.2f} Sxd/Sxx {sr:.2f} | SLX own {b[1]:.3f} ({se[1]:.3f}) nb {b[2]:.3f} ({se[2]:.3f}) | FGLS own {bg[0]:.3f} ({sg[0]:.3f}) nb {bg[1]:.3f} ({sg[1]:.3f}) | SCPC se {sse:.3f} cv {cv:.2f} t {bg[1]/sse:.2f}", flush=True)
 if __name__ == "__main__":
     t0 = time.time(); allk = np.ones(n, bool); f = eig(allk); sc = scpc(allk); print("setup", round(time.time() - t0), file=sys.stderr, flush=True)
-    y1 = Y["y1"][:, 0]; x1 = X["x1"][:, 0]; x2 = X["x2"][:, 0]; ar = d.dt_km2.values
-    alt = {"x1 OSM 2026-12-13": zz(d.cn_km2.values / ar), "x2 OSM 2026-12-13": zz((d.ct_km.values > 0) * 1.),
+    y1 = Y["y1"][:, 0]; x1 = X["x1"][:, 0]; x2 = X["x2"][:, 0]; ar = d.area_km2.values
+    alt = {"x1 OSM 2026-12-13": zz(d.industrial_km2.values / ar), "x2 OSM 2026-12-13": zz((d.motorway_km.values > 0) * 1.),
            "x2 official opening < 2024": zz((d.motorway_open_km_2024.values > 0) * 1.), "x1 polygons >= 50 ha": zz(d.industrial_large_km2_240101.values / ar)}
     print("main x: OSM 2024-01-01; variogram (H,tau,noise)", law["x1"]["par"], "held fixed")
     run("main x1", y1, x1, W, f, sc); run("main x2", y1, x2, W, f, sc)

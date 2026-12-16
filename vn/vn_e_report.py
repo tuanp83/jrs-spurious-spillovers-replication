@@ -1,4 +1,4 @@
-"""Report from results/vn/luoi_state.pkl: FGLS, FAR, FQML for the data (Table 5) and rejection rates of the placebo study (Table 6)."""
+"""Report from results/vn/grid_state.pkl: FGLS, FAR, FQML for the data (Table 5) and rejection rates of the placebo study (Table 6)."""
 from vn_common import *
 import pickle
 from scipy import stats
@@ -6,7 +6,7 @@ from fqml import GR, lr
 from fgls import NG, HG, TG
 from lib import ols_batch
 from mc7_true_effects import qml
-st = pickle.load(open(os.path.join(OUT, "luoi_state.pkl"), "rb")); J = st["J"]; lam = np.sort(lam_W()); md = np.median
+st = pickle.load(open(os.path.join(OUT, "grid_state.pkl"), "rb")); J = st["J"]; lam = np.sort(lam_W()); md = np.median
 gA = np.round(np.arange(-.95, 1.2, .05), 2); cvF = stats.f.ppf(.95, 2, n - 4); ct = stats.t.ppf(.975, n - 3)
 print("cells done", len(st["done"]), "refined", len(st.get("refine", [])))
 for yk in Y:

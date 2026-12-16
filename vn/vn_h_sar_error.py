@@ -1,7 +1,7 @@
 """Restricted likelihood of an autoregressive error u=(I-rW)^{-1}e compared with the estimated variogram (Appendix S, commune data)."""
 from vn_common import *
 import pickle
-lam = np.sort(lam_W()); st = pickle.load(open(os.path.join(OUT, "luoi_state.pkl"), "rb")); J = st["J"]; one = np.ones((n, 1)); I = sp.identity(n, format="csr")
+lam = np.sort(lam_W()); st = pickle.load(open(os.path.join(OUT, "grid_state.pkl"), "rb")); J = st["J"]; one = np.ones((n, 1)); I = sp.identity(n, format="csr")
 for xk, x in X.items():
     Xm = np.column_stack([x[:, 0], (W @ x)[:, 0]]); y = Y["y1"][:, 0]; best = (-np.inf, None)
     for r in np.round(np.arange(0, .996, .01), 3):

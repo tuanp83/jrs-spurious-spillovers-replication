@@ -1,5 +1,5 @@
 """Placebo regressions with errors outside the variogram family on 862 communes around Hanoi (run with VN_TEST=1; Table S, commune data).
-FGLS, FAR and FGLS-SCPC over the isotropic grid, as in vn_c_luoi.py."""
+FGLS, FAR and FGLS-SCPC over the isotropic grid, as in vn_c_grid.py."""
 from vn_common import *
 import pickle, json, time
 from scipy import stats
@@ -7,12 +7,12 @@ from scipy.linalg import cholesky
 from fgls import Job, HG, TG
 from lib import lbm_cov, dist, ols_batch
 assert TEST, "chay voi VN_TEST=1"
-R = 500; RS = 200; LAWS = ("avg", "exp", "sar", "scale", "heavy", "nest"); F = os.path.join(OUT, "ngoai_ho.pkl")
+R = 500; RS = 200; LAWS = ("avg", "exp", "sar", "scale", "heavy", "nest"); F = os.path.join(OUT, "offfamily.pkl")
 D2m = D2(); Dh = np.sqrt(D2m); S01 = (S_km - S_km.min(0)) / (S_km - S_km.min(0)).max(); D01 = dist(S01); np.fill_diagonal(D01, 0)
 def draws():
     rng = np.random.default_rng(2929); z = lambda: rng.normal(size=(n, R)); ch = lambda K: cholesky(K + 1e-10 * np.eye(n), lower=True)
     Lb = ch(lbm_cov(S01 + .5)); Ex = ch(np.exp(-D01 / .1)); Ne = ch(2 * np.exp(-Dh / 4))
-    law = json.load(open(os.path.join(OUT, "luat_uoc_luong.json")))["x1"]; H, tau, nz = law["par"]; Fi = ch(kern(D2m, H, tau)); s_nz = nz ** .5
+    law = json.load(open(os.path.join(OUT, "estimated_law.json")))["x1"]; H, tau, nz = law["par"]; Fi = ch(kern(D2m, H, tau)); s_nz = nz ** .5
     Wd = W.toarray(); A1 = (np.eye(n) + np.diag(deg) @ Wd) / (1 + deg)[:, None]; Gi = np.linalg.inv(np.eye(n) - .95 * Wd)
     sc = np.exp(np.log(4) * (S01[:, :1] / S01[:, 0].max() - .5))
     dr = {"avg": lambda: A1 @ (Lb @ z()), "exp": lambda: Ex @ z() + .5 * z(), "sar": lambda: Gi @ z(),
